@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puskar Penalty Challenge</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(#0b6623, #013220);
+    color: white;
+    text-align: center;
+}
+
+h1 {
+    margin: 0;
+    padding: 12px;
+    background: rgba(0,0,0,0.5);
+}
+
+#game {
+    width: 95%;
+    max-width: 420px;
+    margin: 15px auto;
+    background: #0f3d1f;
+    border-radius: 16px;
+    padding: 12px;
+}
+
+#score {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+#field {
+    position: relative;
+    height: 340px;
+    background: repeating-linear-gradient(
+        90deg,
+        #0b6623 0px,
+        #0b6623 40px,
+        #0e7a2a 40px,
+        #0e7a2a 80px
+    );
+    border-radius: 12px;
+    border: 2px solid #fff;
+    overflow: hidden;
+}
+
+/* Goal */
+#goal {
+    position: absolute;
+    top: 0;
+    left: 10%;
+    width: 80%;
+    height: 90px;
+    border: 3px solid white;
+    border-bottom: none;
+}
+
+/* Keeper */
+#keeper {
+    position: absolute;
+    top: 60px;
+    left: 45%;
+    font-size: 45px;
+    transition: left 0.25s ease;
+}
+
+/* Ball */
+#ball {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 40px;
+    display: none;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 10px;
+    background: #00c853;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+#message {
+    margin-top: 10px;
+    font-size: 18px;
+}
+
+/* Win screen */
+#win {
+    display: none;
+    padding: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>⚽ Puskar’s Penalty Shootout</h1>
+
+<div id="game">
+    <div id="score">Goals: 0 / 18</div>
+
+    <div id="field">
+        <div id="goal"></div>
+        <div id="keeper">🧤</div>
+        <div id="ball">⚽</div>
+    </div>
+
+    <button id="shootBtn">SHOOT ⚽</button>
+    <div id="message"></div>
+
+    <div id="win">
+        <h2>🎉 Happy 18th Birthday Puskar Roy 🎉</h2>
+        <p>
+            You scored 18 penalties! 🏆<br>
+            Keep chasing your football dreams ⚽🔥
+        </p>
+        <button onclick="location.reload()">Play Again</button>
+    </div>
+</div>
+
+<!-- Sounds -->
+<audio id="whistle">
+    <source src="https://www.fesliyanstudios.com/play-mp3/4385" type="audio/mpeg">
+</audio>
+
+<audio id="cheer">
+    <source src="https://www.fesliyanstudios.com/play-mp3/387" type="audio/mpeg">
+</audio>
+
+<audio id="save">
+    <source src="https://www.fesliyanstudios.com/play-mp3/4387" type="audio/mpeg">
+</audio>
+
+<script>
+let goals = 0;
+let busy = false;
+let difficulty = 1;
+
+const ball = document.getElementById("ball");
+const keeper = document.getElementById("keeper");
+const scoreText = document.getElementById("score");
+const message = document.getElementById("message");
+const shootBtn = document.getElementById("shootBtn");
+const win = document.getElementById("win");
+
+const whistle = document.getElementById("whistle");
+const cheer = document.getElementById("cheer");
+const saveSound = document.getElementById("save");
+
+shootBtn.onclick = shoot;
+
+function shoot() {
+    if (busy) return;
+    busy = true;
+    message.textContent = "";
+
+    whistle.play();
+
+    ball.style.display = "block";
+    ball.style.bottom = "10px";
+    ball.style.left = "50%";
+
+    const ballX = Math.random() * 70 + 15;
+    const keeperX = Math.random() * 70 + 15;
+
+    keeper.style.left = keeperX + "%";
+
+    let pos = 10;
+    const speed = 10 + difficulty * 2;
+
+    const shot = setInterval(() => {
+        pos += speed;
+        ball.style.bottom = pos + "px";
+        ball.style.left = ballX + "%";
+
+        if (pos > 230) {
+            clearInterval(shot);
+            check(ballX, keeperX);
+        }
+    }, 30);
+}
+
+function check(ballX, keeperX) {
+    busy = false;
+    ball.style.display = "none";
+
+    if (Math.abs(ballX - keeperX) < 8) {
+        message.textContent = "🧤 SAVED!";
+        saveSound.play();
+    } else {
+        goals++;
+        difficulty++;
+        scoreText.textContent = `Goals: ${goals} / 18`;
+        message.textContent = "⚽ GOAL!";
+        cheer.play();
+
+        if (goals >= 18) {
+            endGame();
+        }
+    }
+}
+
+function endGame() {
+    shootBtn.style.display = "none";
+    win.style.display = "block";
+}
+</script>
+
+</body>
+</html>
